@@ -94,7 +94,10 @@ function tampilan(d) {
   const awal = d.periode[0].total - d.periode[0].ubah, akhir = d.periode[d.periode.length - 1].total;
   const satuan = { hari: 'Harian', minggu: 'Mingguan', bulan: 'Bulanan' }[d.per];
   const hari = [...new Set(d.rinci.map(r => r.hari))];
-  return page(`Laporan Harian PMB ${d.tahun}`, `${tabs('harian')}<h1>Laporan Harian PMB ${d.tahun}</h1>
+  return page(`Laporan Harian PMB ${d.tahun}`, `${tabs('harian')}
+<div class="card-head">
+  <div><h1 style="margin:0">Laporan Harian PMB ${d.tahun}</h1><p class="subnote" style="margin:2px 0 0">Periode ${tgl(d.dari)} – ${tgl(d.sampai)} · Pencatatan dimulai ${tgl(d.mulai)} · PPG tidak termasuk</p></div>
+</div>
 <form class="card filter" action="/laporan">
 <label>Tahun PMB <select name="tahun">${d.daftar.map(t => opsi(t, t, d.tahun)).join('')}</select></label>
 <label>Dari <input type="date" name="dari" value="${d.dari}" min="${d.mulai}" max="${d.now}"></label>
@@ -102,14 +105,33 @@ function tampilan(d) {
 <label>Tampilan <select name="per">${opsi('hari', 'Hari ke hari', d.per)}${opsi('minggu', 'Minggu ke minggu', d.per)}${opsi('bulan', 'Bulan ke bulan', d.per)}</select></label>
 <label>Fakultas / prodi <select name="saring">${opsi('', 'Semua', d.saring)}${kode.map(k => `<optgroup label="${esc(k)}">${opsi(k, 'Semua ' + k, d.saring)}${d.semua.filter(p => p.kode === k).map(p => opsi('p' + p.id, p.nama, d.saring)).join('')}</optgroup>`).join('')}</select></label>
 <button>Tampilkan</button></form>
-<p>Periode ${tgl(d.dari)} – ${tgl(d.sampai)}. Pencatatan perubahan dimulai ${tgl(d.mulai)}. PPG tidak termasuk.</p>
-<div class="angka"><div class="card">Awal periode<b>${num(awal)}</b></div><div class="card">Perubahan<b>${selisih(akhir - awal)}</b></div><div class="card">Akhir periode<b>${num(akhir)}</b></div></div>
-<div class="card">${grafik(`Perkembangan Total Mahasiswa Baru (${satuan})`, label, d.periode.map(p => p.total))}${grafik(`Penambahan / Pengurangan (${satuan})`, label, d.periode.map(p => p.ubah))}</div>
-<div class="card"><h2>Ringkasan per periode</h2><table><tr><th>Periode</th><th>Perubahan</th><th>Total</th></tr>
-${[...d.periode].reverse().map(p => `<tr><td>${p.label}</td><td>${selisih(p.ubah)}</td><td>${num(p.total)}</td></tr>`).join('')}</table></div>
-<div class="card"><h2>Rekap per program studi</h2><table><tr><th>Program studi</th><th>Awal</th><th>Ubah</th><th>Akhir</th></tr>
-${d.rekap.map(p => `<tr><td>${esc(p.nama)}<br><small>${esc(p.kode)}</small></td><td>${num(p.awal)}</td><td>${selisih(p.delta)}</td><td>${num(p.akhir)}</td></tr>`).join('')}</table></div>
-<div class="card"><h2>Rincian perubahan harian</h2>${hari.map(h => `<h3>${tgl(h, { dateStyle: 'full' })}</h3><table><tr><th>Program studi / jalur</th><th>Lama → baru</th><th>Selisih</th></tr>
-${d.rinci.filter(r => r.hari === h).map(r => `<tr><td>${esc(nama[r.prodi_id].nama)}<br><small>${esc(nama[r.prodi_id].kode)} · ${esc(r.jalur)}</small></td><td>${num(r.lama)} → ${num(r.baru)}</td><td>${selisih(r.baru - r.lama)}</td></tr>`).join('')}</table>`).join('') || '<p>Tidak ada perubahan data pada rentang ini.</p>'}</div>`);
+<div class="angka"><div class="card"><small>Awal periode</small><b>${num(awal)}</b></div><div class="card"><small>Perubahan</small><b>${selisih(akhir - awal)}</b></div><div class="card"><small>Akhir periode</small><b>${num(akhir)}</b></div></div>
+<div class="card"><div class="chart-grid"><div>${grafik(`Perkembangan Total Mahasiswa Baru (${satuan})`, label, d.periode.map(p => p.total))}</div><div>${grafik(`Penambahan / Pengurangan (${satuan})`, label, d.periode.map(p => p.ubah))}</div></div></div>
+<nav class="tabs" id="lap-tabs">
+  <button type="button" class="tab-btn on" data-ltab="periode">Ringkasan Periode (${d.periode.length})</button>
+  <button type="button" class="tab-btn" data-ltab="prodi">Rekap Prodi (${d.rekap.length})</button>
+  <button type="button" class="tab-btn" data-ltab="rinci">Rincian Harian (${d.rinci.length})</button>
+</nav>
+<div id="lpanel-periode" class="card"><h2>Ringkasan per periode</h2><table><tr><th>Periode</th><th>Perubahan</th><th>Total</th></tr>
+${[...d.periode].reverse().map(p => `<tr><td>${p.label}</td><td>${selisih(p.ubah)}</td><td><b>${num(p.total)}</b></td></tr>`).join('')}</table></div>
+<div id="lpanel-prodi" class="card panel-hide"><h2>Rekap per program studi</h2><table><tr><th>Program studi</th><th>Awal</th><th>Ubah</th><th>Akhir</th></tr>
+${d.rekap.map(p => `<tr><td><b>${esc(p.nama)}</b> <small>· ${esc(p.kode)}</small></td><td>${num(p.awal)}</td><td>${selisih(p.delta)}</td><td><b>${num(p.akhir)}</b></td></tr>`).join('')}</table></div>
+<div id="lpanel-rinci" class="card panel-hide"><h2>Rincian perubahan harian</h2>${hari.map(h => `<h3 style="margin-top:12px">${tgl(h, { dateStyle: 'full' })}</h3><table><tr><th>Program studi / jalur</th><th>Lama → baru</th><th>Selisih</th></tr>
+${d.rinci.filter(r => r.hari === h).map(r => `<tr><td><b>${esc(nama[r.prodi_id].nama)}</b> <small>· ${esc(nama[r.prodi_id].kode)} · ${esc(r.jalur)}</small></td><td>${num(r.lama)} → ${num(r.baru)}</td><td><b>${selisih(r.baru - r.lama)}</b></td></tr>`).join('')}</table>`).join('') || '<p class="subnote">Tidak ada perubahan data pada rentang ini.</p>'}</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('#lap-tabs [data-ltab]');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.ltab;
+      btns.forEach(function(x){ x.classList.toggle('on', x.dataset.ltab === t); });
+      ['periode','prodi','rinci'].forEach(function(k){
+        var el = document.getElementById('lpanel-' + k);
+        if (el) el.classList.toggle('panel-hide', k !== t);
+      });
+    });
+  });
+})();
+</script>`);
 }
 module.exports = { laporan: async query => tampilan(await data(query)) };
