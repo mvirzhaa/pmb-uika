@@ -4,6 +4,7 @@ const path = require('path');
 const JSZip = require('jszip');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 const { sum } = require('./report');
+const { tambahSlide } = require('./prodibaru');
 
 const TEMPLATE = path.join(__dirname, '..', 'template', 'template.pptx');
 const WARNA = ['7A4FBF', '8C6D46', '4C9F9F', 'B23A48', '6B7A8F', 'A3B18A'];
@@ -67,6 +68,7 @@ function setCache(cache, values) {
   count.setAttribute('val', String(values.length));
   const after = count.nextSibling;
   values.forEach((v, i) => {
+    if (v === null) return;
     const pt = d.createElement('c:pt'), c = d.createElement('c:v');
     pt.setAttribute('idx', String(i)); c.textContent = String(v); pt.appendChild(c);
     cache.insertBefore(pt, after);
@@ -79,7 +81,7 @@ async function updateWorkbook(zip, chartPath, cats, series) {
   const x = await JSZip.loadAsync(await zip.file(target).async('nodebuffer'));
   const str = (ref, s) => `<c r="${ref}" t="inlineStr"><is><t>${esc(s)}</t></is></c>`;
   const lines = [`<row r="1">${series.map((s, i) => str(col(i) + 1, s.nama)).join('')}</row>`,
-    ...cats.map((c, r) => `<row r="${r + 2}">${str('A' + (r + 2), c)}${series.map((s, i) => `<c r="${col(i)}${r + 2}"><v>${s.v[r]}</v></c>`).join('')}</row>`)];
+    ...cats.map((c, r) => `<row r="${r + 2}">${str('A' + (r + 2), c)}${series.map((s, i) => `<c r="${col(i)}${r + 2}"><v>${s.v[r] ?? ''}</v></c>`).join('')}</row>`)];
   const sheet = await x.file('xl/worksheets/sheet1.xml').async('string');
   x.file('xl/worksheets/sheet1.xml', sheet.replace(/<dimension [^>]*\/>/, '')
     .replace(/<sheetData>[\s\S]*<\/sheetData>/, () => `<sheetData>${lines.join('')}</sheetData>`)
@@ -192,6 +194,7 @@ async function buildPptx(r) {
     }
     zip.file(file, ser(doc));
   }
+  await tambahSlide(zip, r, { parse, ser, all, kids, fmt, setPara, fillTable, fillChart, sum });
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 module.exports = { buildPptx };

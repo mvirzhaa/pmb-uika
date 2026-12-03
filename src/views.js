@@ -34,7 +34,7 @@ ${jalur.map(j => `<tr><td>${j.jenis}</td><td>${form('/admin/jalur/ubah', `<input
 <p>${form('/admin/jalur/tambah', '<input name="nama" placeholder="Nama jalur baru" required><select name="jenis"><option value="S1">S1</option><option value="PASCA">Pascasarjana</option></select><select name="kategori"><option>reguler</option><option>beasiswa</option></select><button>+ Tambah jalur</button>')}</p></div>
 <div class="card"><h2>Program studi</h2><table><tr><th>Fakultas</th><th>Nama program studi</th></tr>
 ${prodi.map(p => `<tr><td>${esc(p.kode)}</td><td>${form('/admin/prodi/ubah', `<input type="hidden" name="id" value="${p.id}"><input name="nama" size="40" value="${esc(p.nama)}" required><button>Simpan</button>`)} ${form('/admin/prodi/hapus', `<input type="hidden" name="id" value="${p.id}"><button>Hapus</button>`)}</td></tr>`).join('')}</table>
-<p>${form('/admin/prodi/tambah', `<select name="fakultas">${fak.map(f => `<option value="${f.id}">${esc(f.nama)}</option>`).join('')}</select><input name="nama" placeholder="Nama program studi" required><button>+ Tambah</button>`)}</p></div>` : ''}
+<p>${form('/admin/prodi/tambah', `<select name="fakultas">${fak.map(f => `<option value="${f.id}">${esc(f.nama)}</option>`).join('')}</select><input name="nama" placeholder="Nama prodi, sertakan (S2)/(S3) bila pascasarjana" size="44" required><button>+ Tambah</button>`)}</p></div>` : ''}
 <p><a href="/" >Halaman depan</a></p>${form('/admin/logout', '<button>Keluar</button>')}`);
 }
 

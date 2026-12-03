@@ -176,6 +176,7 @@ admin.post('/prodi/tambah', action(req => tx(async c => {
   const f = int(req.body.fakultas, 1e9), n = nama(req.body.nama);
   const fak = await row(c, 'SELECT * FROM fakultas WHERE id=$1 FOR UPDATE', [f]);
   if ((await c.query('SELECT 1 FROM prodi WHERE fakultas_id=$1', [f])).rowCount >= 12) throw new Pesan('Maksimal 12 program studi per fakultas agar muat di slide.');
+  if (fak.jenis === 'PASCA' && !/\bS[23]\b/.test(n)) throw new Pesan('Nama prodi Pascasarjana harus memuat S2 atau S3.');
   await c.query('INSERT INTO prodi(fakultas_id,nama,urutan) SELECT $1::int,$2,coalesce(max(urutan),0)+1 FROM prodi WHERE fakultas_id=$1::int', [f, n]);
   await catat(c, req, 'Tambah prodi', `${fak.kode}: ${n}`);
 })));

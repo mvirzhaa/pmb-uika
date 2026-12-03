@@ -39,7 +39,7 @@ async function generate(dir) {
 function getFile(ext) {
   const job = queue.then(async () => {
     const [{ nomor }] = await q('SELECT nomor FROM versi');
-    const dir = path.join(CACHE, 'v' + nomor);
+    const dir = path.join(CACHE, 'slide31-v' + nomor);
     const file = path.join(dir, 'laporan.' + ext);
     await fs.access(file).catch(() => generate(dir));
     return { file, name: `${NAME}.${ext}` };

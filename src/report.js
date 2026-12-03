@@ -10,9 +10,10 @@ async function loadReport() {
   const prodi = await q('SELECT * FROM prodi ORDER BY urutan, id');
   const rows = await q(`SELECT n.prodi_id, n.tahun, j.kategori, sum(n.jumlah)::int AS v
     FROM nilai n JOIN jalur j ON j.id = n.jalur_id WHERE n.tahun = ANY($1) GROUP BY 1,2,3`, [years]);
+  const mulai = Object.fromEntries((await q('SELECT prodi_id, min(tahun) AS t FROM nilai WHERE jumlah > 0 GROUP BY 1')).map(r => [r.prodi_id, r.t]));
   const val = (pid, y, kat) => sum(rows.filter(r => r.prodi_id === pid && r.tahun === y && (!kat || r.kategori === kat)).map(r => r.v));
   const faculties = fak.map(f => {
-    const list = prodi.filter(p => p.fakultas_id === f.id).map(p => ({ nama: p.nama, v: years.map(y => val(p.id, y)), id: p.id }));
+    const list = prodi.filter(p => p.fakultas_id === f.id).map(p => ({ nama: p.nama, v: years.map(y => val(p.id, y)), id: p.id, mulai: mulai[p.id] }));
     return { ...f, prodi: list, v: years.map((_, i) => sum(list.map(p => p.v[i]))) };
   });
   const s1 = faculties.filter(f => f.jenis === 'S1');

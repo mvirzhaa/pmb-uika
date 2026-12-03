@@ -36,6 +36,10 @@ Nama pengguna tidak ditampilkan. PPG tidak termasuk. Data sebelum pencatatan akt
 ## Sub-folder
 Bila alamatnya https://domain/data, isi BASE_PATH=/data di .env.
 
+## Slide prodi baru (slide 26-31)
+Tabel dan grafik untuk S1/D4, S2, S3. Prodi baru = pertama punya mahasiswa setelah 2018.
+Strata dibaca dari nama prodi: memuat "S2" atau "S3", selain itu S1/D4.
+
 ## Catatan
 - PPTX dibuat dari template/template.pptx. PDF dikonversi LibreOffice; HTML berisi gambar halaman PDF.
 - Fakultas baru memerlukan perubahan template. Prodi baru bisa ditambah dari admin (maks. 12 per fakultas); periksa tata letaknya.
