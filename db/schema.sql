@@ -29,3 +29,19 @@ CREATE INDEX IF NOT EXISTS log_waktu ON log (waktu);
 -- Riwayat hanya bisa ditambah, tidak bisa diubah atau dihapus.
 CREATE OR REPLACE FUNCTION log_kunci() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'log tidak boleh diubah'; END $$;
 CREATE OR REPLACE TRIGGER log_kunci BEFORE UPDATE OR DELETE OR TRUNCATE ON log FOR EACH STATEMENT EXECUTE FUNCTION log_kunci();
+CREATE TABLE IF NOT EXISTS riwayat (
+  id bigserial PRIMARY KEY, waktu timestamptz NOT NULL DEFAULT now(), tahun int NOT NULL,
+  prodi_id int NOT NULL, jalur_id int NOT NULL, prodi text NOT NULL, jalur text NOT NULL,
+  lama int NOT NULL, baru int NOT NULL);
+CREATE INDEX IF NOT EXISTS riwayat_tahun ON riwayat (tahun, waktu);
+-- Salin perubahan yang sudah tercatat di log versi sebelumnya (hanya saat riwayat masih kosong).
+INSERT INTO riwayat(waktu, tahun, prodi_id, jalur_id, prodi, jalur, lama, baru)
+SELECT l.waktu, substring(l.aksi from '\d{4}$')::int, p.id, j.id, p.nama, j.nama, m[3]::int, m[4]::int
+FROM log l
+CROSS JOIN LATERAL regexp_split_to_table(l.detail, E'\n') AS baris
+CROSS JOIN LATERAL regexp_match(baris, '^(.+) / (.+): (\d+) → (\d+)$') AS m
+JOIN fakultas f ON f.kode = split_part(l.aksi, ' ', 3)
+JOIN prodi p ON p.fakultas_id = f.id AND p.nama = m[1]
+JOIN jalur j ON j.jenis = f.jenis AND j.nama = m[2]
+WHERE l.aksi LIKE 'Ubah data %' AND NOT EXISTS (SELECT 1 FROM riwayat)
+ORDER BY l.id;

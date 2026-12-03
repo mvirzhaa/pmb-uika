@@ -29,6 +29,13 @@ Menu admin "Log perubahan": login dan setiap perubahan data (nilai lama → baru
 Aplikasi tidak menyediakan ubah/hapus log, dan trigger database menolaknya.
 Untuk memperbarui instalasi lama: ganti kode lalu `docker compose up -d --build`. Tabel baru dibuat otomatis, data tetap.
 
+## Laporan harian (tab publik)
+Total, grafik garis (harian/mingguan/bulanan), rekap dan rincian per prodi untuk tahun berjalan, termasuk tahun yang belum terbit.
+Nama pengguna tidak ditampilkan. PPG tidak termasuk. Data sebelum pencatatan aktif tidak memiliki riwayat harian.
+
+## Sub-folder
+Bila alamatnya https://domain/data, isi BASE_PATH=/data di .env.
+
 ## Catatan
 - PPTX dibuat dari template/template.pptx. PDF dikonversi LibreOffice; HTML berisi gambar halaman PDF.
 - Fakultas baru memerlukan perubahan template. Prodi baru bisa ditambah dari admin (maks. 12 per fakultas); periksa tata letaknya.

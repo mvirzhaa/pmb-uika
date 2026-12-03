@@ -18,12 +18,12 @@ services:
       db: { condition: service_healthy }
     ports: ["127.0.0.1:${APP_PORT:-3007}:3000"]
     environment:
+      BASE_PATH: ${BASE_PATH:-}
       DATABASE_URL: postgres://pmb:${DB_PASSWORD}@db:5432/pmb
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?isi di .env}
       SESSION_SECRET: ${SESSION_SECRET:?isi di .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       TRUST_PROXY: ${TRUST_PROXY:-}
-      BASE_PATH: ${BASE_PATH:-}
 volumes:
   pgdata:
